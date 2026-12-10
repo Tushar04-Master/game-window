@@ -27,4 +27,13 @@ elseif (GAMEWINDOW_SYSTEM STREQUAL "GLFW")
 elseif (GAMEWINDOW_SYSTEM STREQUAL "SDL3")
     target_sources(gamewindow PRIVATE ${GAMEWINDOW_SOURCES_SDL3})
     target_link_libraries(gamewindow PRIVATE SDL3::SDL3)
+    if (APPLE)
+        # SDL3's video and hidapi objects need IOKit on macOS (display modes,
+        # HID devices/gamepads); without these frameworks the client does not
+        # link when the SDL3 windowing backend is used.
+        target_link_libraries(gamewindow PRIVATE "-framework IOKit")
+        if (NOT SDL_HIDAPI_JOYSTICK STREQUAL "OFF")
+            target_link_libraries(gamewindow PRIVATE "-framework GameController")
+        endif()
+    endif()
 endif()
